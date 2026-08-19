@@ -37,17 +37,25 @@ operator gives you.)
 
 ## 2. Point the app at the gateway
 
-Copy `.env.example` to `.env` (auto-loaded) and fill in the key:
+Copy `.env.example` to `.env` (auto-loaded). One URL is enough — porin serves
+llm / asr / tts / embeddings, and `AMEBA_BASE_URL` back-fills every per-kind
+URL that is left unset:
 
 ```
-AMEBA_LLM_BASE_URL=http://<gateway-host>/porin # porin, from a dev box
+AMEBA_BASE_URL=http://<gateway-host>/porin     # porin, from a dev box
 AMEBA_API_KEY=bsa_...
-AMEBA_LLM_MODEL=google/gemma-4-E4B-it          # default model for chat
+AMEBA_LLM_MODEL=Qwen/Qwen2.5-Omni-7B           # example — verify against /v1/models first
+```
+
+**Pick the model first**: the lineup changes over time, so list what your
+cluster actually serves (entries with `"type": "llm"`) and fill that in:
+
+```bash
+curl http://<gateway-host>/porin/v1/models -H "Authorization: Bearer <your bsa_ key>"
 ```
 
 In-cluster (the Studio card, below) the gateway is
 `http://porin-ai-gateway-svc.default.svc.cluster.local:8080` instead.
-`AMEBA_BASE_URL` still works if you have one gateway serving llm+asr+tts.
 
 ## 3. Run
 
@@ -157,9 +165,9 @@ from the **repo root** (the wheel must be in the build context):
 # from the repo root, on an arm64 host (the cluster is arm64)
 docker build -f hello-world/Dockerfile -t ameba-hello-world:v1 .
 docker run --rm -p 8000:8000 \
-  -e AMEBA_LLM_BASE_URL=http://<gateway-host>/porin \
+  -e AMEBA_BASE_URL=http://<gateway-host>/porin \
   -e AMEBA_API_KEY=bsa_... \
-  -e AMEBA_LLM_MODEL=google/gemma-4-E4B-it \
+  -e AMEBA_LLM_MODEL=Qwen/Qwen2.5-Omni-7B \
   ameba-hello-world:v1
 ```
 
